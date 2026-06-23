@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mitoskop - Dünya Kültürel Bellek Arşivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg-dark:#0a0b10;--bg-card:#131520;--primary:#6c5ce7;--accent-wine:#581845;--text-main:#f1f2f6;--text-muted:#a4b0be;--border:rgba(255,255,255,0.08);--success:#2ecc71;--warning:#f1c40f;--danger:#e74c3c;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;scrollbar-width:thin;scrollbar-color:var(--primary) var(--bg-dark);}
+body{background:var(--bg-dark);color:var(--text-main);overflow:hidden;}
+h1,h2,h3,.brand-title{font-family:'Cinzel',serif;}
+a{text-decoration:none;color:inherit;}
+
+/* VIEWS */
+.view{display:none !important;}
+.view.active{display:block !important;}
+#view-panel.active{display:flex !important;}
+
+/* AUTH MODAL */
+.auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:2000;display:none;justify-content:center;align-items:center;}
+.auth-overlay.open{display:flex;}
+.auth-box{background:#1a1d2e;border:1px solid var(--border);border-radius:16px;padding:40px;width:420px;max-width:95vw;position:relative;}
+.auth-box h2{font-size:22px;margin-bottom:5px;color:#fff;}
+.auth-box .sub{font-size:13px;color:var(--text-muted);margin-bottom:26px;}
+.auth-tabs{display:flex;margin-bottom:26px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);background:transparent;border:none;transition:all 0.2s;}
+.auth-tab.active{background:var(--primary);color:#fff;}
+.auth-form{display:none;flex-direction:column;gap:13px;}
+.auth-form.active{display:flex;}
+.auth-form input{background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:12px 15px;color:var(--text-main);font-size:14px;outline:none;transition:border-color 0.3s;}
+.auth-form input:focus{border-color:var(--primary);}
+.btn-auth{background:var(--primary);color:#fff;border:none;padding:13px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.3s;}
+.btn-auth:hover{background:#5b4cd8;}
+.auth-close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer;}
+.auth-close:hover{color:#fff;}
+.auth-err{font-size:12px;color:var(--danger);display:none;}
+.auth-err.show{display:block;}
+.demo-hint{font-size:11px;color:var(--text-muted);text-align:center;padding-top:4px;}
+
+/* ANASAYFA LAYOUT */
+.app-container{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;height:100vh;overflow:hidden;}
+#view-home{height:100vh;overflow:hidden;}
+.scrollable{overflow-y:auto;padding:20px;}
+.scrollable::-webkit-scrollbar{width:6px;}
+.scrollable::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
+.scrollable::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+
+/* HEADER */
+header{grid-column:1/-1;background:linear-gradient(to right,var(--accent-wine),var(--bg-card));border-bottom:1px solid var(--border);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;z-index:10;box-shadow:0 4px 20px rgba(0,0,0,0.4);}
+.logo-area{display:flex;flex-direction:column;gap:4px;}
+.brand-title{font-size:40px;font-weight:700;color:#fff;letter-spacing:4px;}
+.brand-slogan{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--text-muted);}
+.header-right{display:flex;align-items:center;gap:20px;}
+.social-links{display:flex;gap:14px;}
+.social-links a{color:var(--text-muted);font-size:16px;transition:color 0.2s;}
+.social-links a:hover{color:#fff;}
+.header-auth{display:flex;gap:10px;}
+.btn-login{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-login:hover{border-color:var(--primary);color:#fff;}
+.btn-register{background:var(--primary);border:none;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;}
+.btn-register:hover{background:#5b4cd8;}
+.header-user{display:none;align-items:center;gap:10px;cursor:pointer;padding:5px 14px 5px 5px;border:1px solid var(--border);border-radius:24px;transition:border-color 0.2s;}
+.header-user:hover{border-color:var(--primary);}
+.header-user img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);}
+.header-user span{font-size:13px;font-weight:600;color:#fff;}
+
+/* SOL SIDEBAR */
+.sidebar-left{background:var(--bg-card);border-right:1px solid var(--border);}
+.filter-section{margin-bottom:20px;}
+.filter-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:10px;}
+.filter-group{display:flex;flex-direction:column;gap:8px;}
+.filter-group input,.filter-group select{background:var(--bg-dark);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-main);font-size:13px;width:100%;outline:none;}
+.filter-group input:focus,.filter-group select:focus{border-color:var(--primary);}
+.filter-group select option{background:var(--bg-dark);}
+.taxonomy-item{margin-bottom:6px;}
+.taxonomy-header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:6px;cursor:pointer;font-size:13px;color:var(--text-muted);transition:all 0.2s;}
+.taxonomy-header:hover{background:rgba(108,92,231,0.1);color:#fff;}
+.taxonomy-header i{font-size:10px;transition:transform 0.3s;}
+.taxonomy-content{display:none;flex-direction:column;gap:6px;padding:8px 10px 4px;}
+.taxonomy-content label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);cursor:pointer;}
+.taxonomy-content label:hover{color:#fff;}
+
+/* ANA İÇERİK */
+.content-main{background:var(--bg-dark);}
+.section-block{margin-bottom:28px;}
+.section-header{font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--text-muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;}
+.grid-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.culture-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform 0.2s,border-color 0.2s;position:relative;}
+.culture-card:hover{transform:translateY(-4px);border-color:rgba(108,92,231,0.35);}
+.card-img{width:100%;height:155px;object-fit:cover;display:block;}
+.card-badge{position:absolute;top:10px;left:10px;background:rgba(108,92,231,0.85);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:0.5px;}
+.card-body{padding:13px;}
+.card-meta{display:flex;gap:12px;font-size:11px;color:var(--text-muted);margin-bottom:6px;}
+.card-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1.4;}
+.card-text{font-size:12px;color:var(--text-muted);line-height:1.5;}
+
+/* SAĞ SIDEBAR */
+.sidebar-right{background:var(--bg-card);border-left:1px solid var(--border);}
+.ai-panel{background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.ai-panel-title{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.ai-textbox{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text-muted);font-size:12px;resize:vertical;min-height:80px;outline:none;}
+.ai-btn{background:linear-gradient(135deg,var(--primary),#a29bfe);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;transition:opacity 0.2s;}
+.ai-btn:hover{opacity:0.85;}
+.ai-img-container{position:relative;overflow:hidden;border-radius:6px;margin-bottom:8px;}
+.ai-img-target{width:100%;display:block;filter:grayscale(80%) contrast(120%) blur(0.5px);transition:filter 1.5s;}
+.scanner-line{position:absolute;top:0;left:0;width:100%;height:3px;background:var(--primary);display:none;animation:scanDown 1.8s linear infinite;}
+@keyframes scanDown{0%{top:0;}100%{top:100%;}}
+.audio-demo-track{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(255,255,255,0.03);border-radius:6px;margin-bottom:6px;font-size:11px;color:var(--text-muted);}
+.audio-play-btn{background:var(--primary);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;}
+
+/* FOOTER */
+footer{grid-column:1/-1;background:var(--bg-card);border-top:1px solid var(--border);padding:14px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.footer-links{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;}
+.f-link{font-size:11px;color:var(--text-muted);transition:color 0.2s;}
+.f-link:hover{color:var(--primary);}
+.copyright{font-size:11px;color:rgba(164,176,190,0.45);}
+
+/* MAKALE MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);z-index:500;justify-content:center;align-items:center;}
+.modal-overlay.open{display:flex;}
+.modal-content{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;max-width:620px;width:90%;max-height:85vh;overflow-y:auto;}
+.modal-hero-img{width:100%;height:240px;object-fit:cover;border-radius:14px 14px 0 0;}
+.modal-body{padding:22px;}
+.modal-header-area{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.modal-close-btn{background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-close-btn:hover{background:var(--danger);}
+.modal-long-text{font-size:14px;color:var(--text-muted);line-height:1.7;}
+.badge-modal{padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;background:rgba(108,92,231,0.2);color:var(--primary);display:inline-block;margin-bottom:10px;}
+
+.mobile-filter-trigger{display:none;position:fixed;bottom:20px;left:20px;background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:20px;font-size:13px;cursor:pointer;z-index:100;gap:8px;align-items:center;}
+@media(max-width:900px){.app-container{grid-template-columns:1fr;}.sidebar-left,.sidebar-right{display:none;}.sidebar-left.mobile-open{display:block;position:fixed;top:0;left:0;width:280px;height:100vh;z-index:200;overflow-y:auto;background:var(--bg-card);}.mobile-filter-trigger{display:flex;}.social-links{display:none;}}
+
+/* ══ PANEL STILLERI ══ */
+#view-panel{flex-direction:row;height:100vh;overflow:hidden;}
+.p-sidebar{width:280px;background:rgba(19,21,32,0.95);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0;z-index:10;overflow-y:auto;flex-shrink:0;}
+.p-logo{padding:0 28px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;text-align:center;cursor:pointer;}
+.p-logo .brand-title{font-size:24px;letter-spacing:4px;}
+.p-logo .back-hint{font-size:10px;color:var(--text-muted);margin-top:4px;font-family:'Inter',sans-serif;letter-spacing:1px;}
+.p-nav{display:flex;flex-direction:column;gap:3px;padding:0 14px;flex:1;}
+.pni{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;color:var(--text-muted);font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;transition:all 0.2s;user-select:none;}
+.pni-l{display:flex;align-items:center;gap:11px;}
+.pni i.ic{font-size:15px;width:18px;text-align:center;}
+.pni .cv{font-size:10px;transition:transform 0.25s;}
+.pni:hover,.pni.active{background:rgba(108,92,231,0.15);color:#fff;}
+.pni.active .ic{color:var(--primary);}
+.pni.open .cv{transform:rotate(90deg);}
+.psub{display:none;flex-direction:column;gap:2px;padding:3px 0 3px 18px;}
+.psub.open{display:flex;}
+.psi{display:flex;align-items:center;gap:9px;padding:8px 15px;color:var(--text-muted);font-size:12px;border-radius:7px;cursor:pointer;transition:all 0.2s;}
+.psi i{font-size:12px;width:14px;text-align:center;color:var(--primary);opacity:0.65;}
+.psi:hover,.psi.active{background:rgba(108,92,231,0.1);color:#fff;}
+.psi.active i{opacity:1;}
+.p-logout{padding:18px 14px 0;border-top:1px solid var(--border);}
+.p-logout-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;background:rgba(231,76,60,0.1);color:var(--danger);border:1px solid rgba(231,76,60,0.2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.3s;}
+.p-logout-btn:hover{background:var(--danger);color:#fff;}
+
+.p-main{flex:1;display:flex;flex-direction:column;overflow-y:auto;}
+.p-topbar{height:74px;background:linear-gradient(to right,rgba(19,21,32,0.95),rgba(10,11,16,0.95));border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 34px;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);flex-shrink:0;}
+.p-page-title{font-size:18px;color:#fff;display:flex;align-items:center;gap:10px;}
+.p-topbar-r{display:flex;align-items:center;gap:16px;}
+.btn-add-p{background:var(--primary);color:#fff;border:none;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background 0.3s;position:relative;}
+.btn-add-p:hover{background:#5b4cd8;}
+.add-dd{position:absolute;top:calc(100% + 10px);right:0;background:#1a1d2e;border:1px solid var(--border);border-radius:10px;padding:8px;min-width:210px;display:none;flex-direction:column;gap:2px;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+.add-dd.open{display:flex;}
+.add-ddi{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:7px;color:var(--text-muted);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.add-ddi i{width:16px;text-align:center;font-size:14px;color:var(--primary);}
+.add-ddi:hover{background:rgba(108,92,231,0.12);color:#fff;}
+.add-dd-div{height:1px;background:var(--border);margin:4px 0;}
+.p-chip{display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid var(--border);}
+.p-chip img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);}
+.p-chip-name{font-size:13px;font-weight:600;color:#fff;}
+.p-chip-role{font-size:11px;color:var(--primary);}
+
+.p-body{padding:32px;display:flex;flex-direction:column;gap:26px;}
+.ps{display:none;flex-direction:column;gap:24px;}
+.ps.active{display:flex;animation:fadeUp 0.28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.pp{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.pp-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--border);}
+.pp-title{font-size:14px;color:#fff;display:flex;align-items:center;gap:9px;}
+.pp-title i{color:var(--primary);}
+.pp-link{color:var(--text-muted);font-size:12px;cursor:pointer;transition:color 0.2s;}
+.pp-link:hover{color:var(--primary);}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:17px;display:flex;align-items:center;gap:13px;transition:transform 0.3s;}
+.stat:hover{transform:translateY(-4px);border-color:rgba(108,92,231,0.3);}
+.stat-ic{width:44px;height:44px;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:17px;}
+.bg-pu{background:rgba(108,92,231,0.1);color:var(--primary);}
+.bg-gr{background:rgba(46,204,113,0.1);color:var(--success);}
+.bg-ye{background:rgba(241,196,15,0.1);color:var(--warning);}
+.bg-re{background:rgba(231,76,60,0.1);color:var(--danger);}
+.stat-val{font-size:21px;font-weight:700;color:#fff;line-height:1.2;}
+.stat-lbl{font-size:11px;color:var(--text-muted);}
+
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:24px;}
+
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 9px;color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:13px 9px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:12px;color:#d1d2d6;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.td-t{font-weight:500;color:#fff;}
+.bdg{padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;display:inline-block;}
+.bdg-pub{background:rgba(46,204,113,0.15);color:var(--success);}
+.bdg-rev{background:rgba(241,196,15,0.15);color:var(--warning);}
+.bdg-dft{background:rgba(164,176,190,0.15);color:var(--text-muted);}
+.act{display:flex;gap:7px;}
+.btic{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;transition:color 0.2s;}
+.btic:hover{color:#fff;}
+
+.nlist{display:flex;flex-direction:column;gap:12px;}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.nrow:last-child{border-bottom:none;padding-bottom:0;}
+.nic{width:32px;height:32px;border-radius:50%;background:rgba(108,92,231,0.1);color:var(--primary);display:flex;justify-content:center;align-items:center;font-size:12px;flex-shrink:0;}
+.ntxt{font-size:12px;color:#d1d2d6;line-height:1.4;}
+.ntxt strong{color:#fff;}
+.ntime{font-size:11px;color:var(--text-muted);margin-top:3px;}
+
+.sechd{display:flex;align-items:center;gap:11px;margin-bottom:8px;}
+.sechd h2{font-size:21px;color:#fff;}
+.sechd i{font-size:19px;color:var(--primary);}
+.secdesc{color:var(--text-muted);font-size:13px;margin-bottom:20px;}
+.sectitle{font-size:13px;font-weight:600;color:var(--primary);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--border);}
+
+.empty-st{background:var(--bg-card);border:1px dashed var(--border);border-radius:12px;padding:52px 36px;text-align:center;color:var(--text-muted);}
+.empty-st i{font-size:36px;color:var(--primary);opacity:0.4;margin-bottom:13px;display:block;}
+.empty-st p{font-size:13px;line-height:1.6;}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
+.fg input,.fg textarea{background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text-main);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.3s;}
+.fg input:focus,.fg textarea:focus{border-color:var(--primary);}
+.fg textarea{resize:vertical;min-height:90px;}
+.full{grid-column:1/-1;}
+.btn-save{background:var(--primary);color:#fff;border:none;padding:11px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.3s;margin-top:7px;}
+.btn-save:hover{background:#5b4cd8;}
+
+.av-upload{display:flex;align-items:center;gap:20px;padding:18px;background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;}
+.av-img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);flex-shrink:0;}
+.av-acts p{font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:9px;}
+.btn-av{background:rgba(108,92,231,0.15);color:var(--primary);border:1px solid rgba(108,92,231,0.3);padding:7px 15px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-av:hover{background:var(--primary);color:#fff;}
+
+.upzone{border:2px dashed var(--border);border-radius:12px;padding:36px;text-align:center;cursor:pointer;transition:all 0.3s;background:var(--bg-dark);}
+.upzone:hover{border-color:var(--primary);background:rgba(108,92,231,0.04);}
+.upzone i{font-size:32px;color:var(--primary);opacity:0.5;margin-bottom:10px;display:block;}
+.upzone p{font-size:13px;color:var(--text-muted);line-height:1.6;}
+.upzone span{color:var(--primary);font-weight:600;}
+
+.bmg{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.bmc{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:15px;transition:border-color 0.3s,transform 0.3s;cursor:pointer;}
+.bmc:hover{border-color:rgba(108,92,231,0.3);transform:translateY(-3px);}
+.bmc-cat{font-size:11px;color:var(--primary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.bmc-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;line-height:1.4;}
+.bmc-auth{font-size:11px;color:var(--text-muted);}
+
+.tabbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;}
+.tabbtn{padding:8px 15px;border-radius:18px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--text-muted);background:transparent;transition:all 0.2s;}
+.tabbtn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.tabbtn:hover:not(.active){border-color:var(--primary);color:#fff;}
+
+.ulist{display:flex;flex-direction:column;gap:9px;}
+.urow{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;transition:border-color 0.2s;}
+.urow:hover{border-color:rgba(108,92,231,0.25);}
+.urow-l{display:flex;align-items:center;gap:12px;}
+.uav{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(108,92,231,0.3);}
+.uname{font-size:13px;font-weight:500;color:#fff;}
+.usub{font-size:11px;color:var(--text-muted);}
+.btsm{padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.btsm.out{background:transparent;border:1px solid var(--border);color:var(--text-muted);}
+.btsm.out:hover{border-color:var(--primary);color:var(--primary);}
+.btsm.dng{background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.2);color:var(--danger);}
+.btsm.dng:hover{background:var(--danger);color:#fff;}
+
+.nfl{display:flex;flex-direction:column;gap:9px;}
+.nfi{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;transition:border-color 0.2s;}
+.nfi:hover{border-color:rgba(108,92,231,0.25);}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:6px;}
+
+.cfbox{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;}
+.cttabs{display:flex;gap:7px;flex-wrap:wrap;}
+.cttab{display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:18px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--text-muted);background:transparent;transition:all 0.2s;}
+.cttab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.cttab:hover:not(.active){border-color:var(--primary);color:#fff;}
+.cttab i{font-size:12px;}
+.cff{display:none;flex-direction:column;gap:13px;}
+.cff.active{display:flex;}
+.aibar{display:flex;justify-content:flex-end;}
+.btn-ai-p{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;padding:8px 15px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:opacity 0.2s;}
+.btn-ai-p:hover{opacity:0.85;}
+.btn-sub{align-self:flex-start;background:var(--primary);color:#fff;border:none;padding:11px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.3s;display:flex;align-items:center;gap:7px;}
+.btn-sub:hover{background:#5b4cd8;}
+</style>
+</style>
+</head>
+<body>
+
+<!-- AUTH MODAL -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">&times;</button>
+    <h2>Mitoskop'a Hoş Geldiniz</h2>
+    <p class="sub">Kültürel bellek arşivine katılın.</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Giriş Yap</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Üye Ol</button>
+    </div>
+    <div class="auth-form active" id="form-login">
+      <input type="email" id="li-email" placeholder="E-posta adresi">
+      <input type="password" id="li-pass" placeholder="Şifre">
+      <span class="auth-err" id="li-err">E-posta veya şifre hatalı.</span>
+      <button class="btn-auth" onclick="doLogin()">Giriş Yap</button>
+      <p class="demo-hint">Demo: <strong>cenk@mitoskop.com</strong> / <strong>123456</strong></p>
+    </div>
+    <div class="auth-form" id="form-register">
+      <input type="text" id="rg-name" placeholder="Ad Soyad">
+      <input type="email" id="rg-email" placeholder="E-posta adresi">
+      <input type="password" id="rg-pass" placeholder="Şifre (en az 6 karakter)">
+      <span class="auth-err" id="rg-err">Lütfen tüm alanları doldurun.</span>
+      <button class="btn-auth" onclick="doRegister()">Hesap Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANA SAYFA -->
+<div class="view active" id="view-home">
+<div class="app-container">
+  <header>
+    <div class="logo-area">
+      <div class="brand-title">MİTOSKOP</div>
+      <div class="brand-slogan">THE WORLD'S DIGITAL MEMORY</div>
+    </div>
+    <div class="header-right">
+      <div class="social-links">
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#"><i class="fa-brands fa-reddit"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+      <div class="header-auth" id="headerAuth">
+        <button class="btn-login" onclick="openAuth('login')">Giriş Yap</button>
+        <button class="btn-register" onclick="openAuth('register')">Üye Ol</button>
+      </div>
+      <div class="header-user" id="headerUser" onclick="goToPanel()">
+        <img id="huImg" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" alt="">
+        <span id="huName">Cenk</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;color:var(--text-muted);"></i>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar-left scrollable" id="mobileSidebar">
+    <div class="filter-section">
+      <div class="filter-title" id="lbl-geo">Coğrafi Konum</div>
+      <div class="filter-group">
+        <input type="text" id="inp-country" placeholder="Ülke Girin...">
+        <input type="text" id="inp-state" placeholder="Eyalet / Bölge Girin...">
+        <input type="text" id="inp-city" placeholder="İl Girin...">
+        <input type="text" id="inp-district" placeholder="İlçe Girin...">
+        <input type="text" id="inp-village" placeholder="Köy / Mahalle Girin...">
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title" id="lbl-doc">Belge Türü</div>
+      <div class="filter-group">
+        <select id="document-type">
+          <option value="" id="opt-all">Tümü</option>
+          <option value="yazi" id="opt-yazi">Yazı</option>
+          <option value="fotograf" id="opt-foto">Fotoğraf</option>
+          <option value="video" id="opt-video">Video</option>
+          <option value="harita" id="opt-harita">Harita</option>
+          <option value="ses" id="opt-ses">Ses</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title" id="lbl-culture">Kültürel Konular</div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Vernacular Architecture" data-tr="Halk Mimarisi">Halk Mimarisi</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Building forms" data-tr="Yapı formları">Yapı formları</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Building materials" data-tr="Yapı malzemeleri">Yapı malzemeleri</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Household items" data-tr="Ev eşyaları">Ev eşyaları</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Culinary Culture" data-tr="Mutfak Kültürü">Mutfak Kültürü</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Food preparation" data-tr="Besin hazırlama">Besin hazırlama</span></label><label><input type="checkbox" class="trigger-filter"> <span class="tax-item" data-en="Traditional dishes" data-tr="Yemek çeşitleri">Yemek çeşitleri</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Table traditions" data-tr="Sofra gelenekleri">Sofra gelenekleri</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Handicrafts" data-tr="El Sanatları">El Sanatları</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Knitting" data-tr="Örme">Örme</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Weaving" data-tr="Dokuma">Dokuma</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Pottery" data-tr="Toprak işleri">Toprak işleri</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Woodworking" data-tr="Ağaç işleri">Ağaç işleri</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Folk Beliefs" data-tr="Halk İnançları">Halk İnançları</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Mores" data-tr="Töreler">Töreler</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Customs" data-tr="Adetler">Adetler</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Dreams" data-tr="Rüya">Rüya</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Witchcraft" data-tr="Büyücülük">Büyücülük</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Folk Literature" data-tr="Halk Edebiyatı">Halk Edebiyatı</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Epics" data-tr="Destanlar">Destanlar</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Myths" data-tr="Efsaneler">Efsaneler</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Tales" data-tr="Masallar">Masallar</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Folk Songs" data-tr="Türküler">Türküler</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Proverbs" data-tr="Atasözleri">Atasözleri</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Riddles" data-tr="Bilmeceler">Bilmeceler</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Folk Dances &amp; Music" data-tr="Halk Oyunları ve Müziği">Halk Oyunları ve Müziği</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Folk dances" data-tr="Halk oyunları">Halk oyunları</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Folk music" data-tr="Halk müziği">Halk müziği</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Instruments" data-tr="Enstrümanlar">Enstrümanlar</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Traditional Clothing" data-tr="Giyim Kuşam">Giyim Kuşam</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Women's clothing" data-tr="Kadın giyimi">Kadın giyimi</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Men's clothing" data-tr="Erkek giyimi">Erkek giyimi</span></label></div></div>
+      <div class="taxonomy-item"><div class="taxonomy-header" onclick="toggleAccordion(this)"><span class="tax-item" data-en="Tourism" data-tr="Turizm">Turizm</span><i class="fa-solid fa-chevron-down"></i></div><div class="taxonomy-content"><label><input type="checkbox"> <span class="tax-item" data-en="Museums" data-tr="Müzeler">Müzeler</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Ruins" data-tr="Ören yerleri">Ören yerleri</span></label><label><input type="checkbox"> <span class="tax-item" data-en="Natural areas" data-tr="Doğal alanlar">Doğal alanlar</span></label></div></div>
+    </div>
+  </aside>
+
+  <main class="content-main scrollable">
+    <section class="section-block">
+      <div class="section-header" id="head-duyuru"><i class="fa-solid fa-bullhorn" style="color:#ff7675;"></i> Duyurular</div>
+      <div class="grid-layout">
+        <div class="culture-card" onclick="openArticle('sergi')"><img src="https://images.pexels.com/photos/15454589/pexels-photo-15454589.jpeg?auto=compress&cs=tinysrgb&w=650" class="card-img" alt=""><span class="card-badge" id="bd-sergi">Etnoloji Sergi Duyurusu</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-calendar"></i> 24 Haziran 2026</span></div><h3 class="card-title" id="t-sergi">Anadolu Kıyafetleri Sergisi</h3><p class="card-text" id="tx-sergi">Geçmişten günümüze unutulmaya yüz tutmuş geleneksel kadın ve erkek giyim kuşam unsurları sergileniyor.</p></div></div>
+        <div class="culture-card" onclick="openArticle('senlik')"><img src="https://images.pexels.com/photos/22873321/pexels-photo-22873321.jpeg?auto=compress&cs=tinysrgb&w=650" class="card-img" alt=""><span class="card-badge" id="bd-senlik">Şenlik ve Kutlama</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-calendar"></i> 12 Temmuz 2026</span></div><h3 class="card-title" id="t-senlik">Geleneksel Yayla Şenlikleri</h3><p class="card-text" id="tx-senlik">Toroslar kuşağında bu yıl halk oyunları ve hayvancılık kültürü buluşması ilan edildi.</p></div></div>
+      </div>
+    </section>
+    <section class="section-block">
+      <div class="section-header" id="head-son"><i class="fa-solid fa-clock" style="color:#00cec9;"></i> Son Paylaşılanlar</div>
+      <div class="grid-layout" id="dynamic-feed">
+        <div class="culture-card" data-category="yemek" onclick="openArticle('corba')"><img src="https://images.pexels.com/photos/6262224/pexels-photo-6262224.jpeg?auto=compress&cs=tinysrgb&w=650" class="card-img" alt=""><span class="card-badge" id="bd-corba">Mutfak Kültürü</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-user"></i> Ahmet Y.</span><span><i class="fa-solid fa-map-pin"></i> Konya</span></div><h3 class="card-title" id="t-corba">Düğün Çorbası ve Sofra Gelenekleri</h3><p class="card-text" id="tx-corba">Köy düğünlerinde asırlardır odun ateşinde pişirilen geleneksel çorbanın yapım aşamaları.</p></div></div>
+        <div class="culture-card" data-category="mimari" onclick="openArticle('konak')"><img src="https://images.pexels.com/photos/36420802/pexels-photo-36420802.jpeg?auto=compress&cs=tinysrgb&w=650" class="card-img" alt=""><span class="card-badge" id="bd-konak">Halk Mimarisi</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-user"></i> Elif K.</span><span><i class="fa-solid fa-map-pin"></i> Safranbolu</span></div><h3 class="card-title" id="t-konak">Ahşap Yapı Malzemeleri ve İşçilik</h3><p class="card-text" id="tx-konak">Kırlangıç tavan yapım formları ve eski konakların inşasında kullanılan geleneksel harçlar.</p></div></div>
+      </div>
+    </section>
+    <section class="section-block">
+      <div class="section-header" id="head-one"><i class="fa-solid fa-star" style="color:#fdcb6e;"></i> Öne Çıkanlar</div>
+      <div class="grid-layout">
+        <div class="culture-card" onclick="openArticle('efsane')"><img src="https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=650&q=80" class="card-img" alt=""><span class="card-badge" id="bd-efsane">Halk Edebiyatı</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-eye"></i> <span id="meta-izlenme">14k İzlenme</span></span></div><h3 class="card-title" id="t-efsane">Kayıp Sözlü Dağ Efsaneleri</h3><p class="card-text" id="tx-efsane">Bölge yaşlılarından ses kaydı olarak derlenmiş mitolojik yaratıklar ve kutsal yatırlar üzerine efsaneler.</p></div></div>
+        <div class="culture-card" onclick="openArticle('yilan')"><img src="https://images.pexels.com/photos/12149595/pexels-photo-12149595.jpeg?auto=compress&cs=tinysrgb&w=650" class="card-img" alt=""><span class="card-badge" id="bd-yilan">Halk İnançları</span><div class="card-body"><div class="card-meta"><span><i class="fa-solid fa-moon"></i> <span id="meta-populer">Popüler İçerik</span></span></div><h3 class="card-title" id="t-yilan">Rüyada Yılan Görmek</h3><p class="card-text" id="tx-yilan">Anadolu sözlü kültüründe rüyada yılan görmenin mistik manaları ve kültürel rüya tabirleri.</p></div></div>
+      </div>
+    </section>
+    <section class="section-block">
+      <div class="section-header" id="head-dernek"><i class="fa-solid fa-users" style="color:#a8e6cf;"></i> Kültür &amp; Folklor Dernekleri</div>
+      <div class="grid-layout">
+        <div class="culture-card" onclick="openArticle('dernek1')"><img src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=650&q=80" class="card-img" alt=""><span class="card-badge" id="bd-dernek1">Topluluk Tanıtımı</span><div class="card-body"><h3 class="brand-title card-title" style="color:var(--primary);margin-bottom:10px;" id="t-dernek1">Anadolu Kültür Derneği</h3><p class="card-text" id="tx-dernek1">Geleneksel halk oyunları, giyim kuşam araştırmaları ve enstrüman arşivleme çalışmaları.</p></div></div>
+        <div class="culture-card" onclick="openArticle('dernek2')"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=650&q=80" class="card-img" alt=""><span class="card-badge" id="bd-dernek2">Kültür ve Dayanışma</span><div class="card-body"><h3 class="brand-title card-title" style="color:var(--primary);margin-bottom:10px;" id="t-dernek2">Bahadın Kültür ve Dayanışma Derneği</h3><p class="card-text" id="tx-dernek2">Bölgesel kültürel bellek arşivini koruma ve toplumsal dayanışma projeleri üretme merkezi.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sidebar-right scrollable">
+    <div class="filter-section">
+      <div class="filter-title" id="lbl-lang">Dil Tercihi</div>
+      <select id="langDropdown" onchange="changeLanguage(this.value)"><option value="tr">Türkçe</option><option value="en">English</option></select>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> <span id="ai-title1">AI Metin Editörü</span></div>
+      <p class="card-text" style="font-size:11px;margin-bottom:8px;" id="ai-desc1">Halk hikayelerindeki imla ve üslubu yapay zeka ile otomatik düzeltin.</p>
+      <textarea class="ai-textbox" id="aiText">buralarda eskiden bi efsane anlatırlardı dağda büyük bi kurt varmıs kulaktan kulağa gecmiş ama tam kımse bılmıor...</textarea>
+      <button class="ai-btn" onclick="restoreText()"><i class="fa-solid fa-bolt"></i> <span id="ai-btn1">AI ile Düzenle</span></button>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-panel-title"><i class="fa-solid fa-file-image"></i> <span id="ai-title2">AI Görsel Restorasyon</span></div>
+      <p class="card-text" style="font-size:11px;margin-bottom:8px;" id="ai-desc2">Eski, yıpranmış arşiv fotoğraflarını canlandırın.</p>
+      <div class="ai-img-container"><div class="scanner-line" id="scanLine"></div><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80" class="ai-img-target" id="aiImage" alt=""></div>
+      <button class="ai-btn" onclick="enhanceImage()"><i class="fa-solid fa-sparkles"></i> <span id="ai-btn2">AI Restorasyonu Uygula</span></button>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-panel-title"><i class="fa-solid fa-file-audio"></i> <span id="ai-title3">AI Ses İyileştirici</span></div>
+      <p class="card-text" style="font-size:11px;margin-bottom:8px;" id="ai-desc3">Derleme ses kayıtlarındaki arka plan cızırtılarını filtreleyin.</p>
+      <div class="audio-demo-track"><span><i class="fa-solid fa-waveform"></i> <span id="au-track1">Ham Kayıt (Cızırtılı)</span></span><button class="audio-play-btn" onclick="playAudioSim(this,'cizirti')"><i class="fa-solid fa-play"></i></button></div>
+      <div class="audio-demo-track"><span><i class="fa-solid fa-wand-magic"></i> <span id="au-track2">AI Filtrelenmiş Temiz Ses</span></span><button class="audio-play-btn" onclick="playAudioSim(this,'temiz')"><i class="fa-solid fa-play"></i></button></div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="footer-links">
+      <a href="#" class="f-link" data-tr="Hakkımızda" data-en="About Us">Hakkımızda</a>
+      <a href="#" class="f-link" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
+      <a href="#" class="f-link" data-tr="Sık Sorulan Sorular" data-en="FAQ">Sık Sorulan Sorular</a>
+      <a href="#" class="f-link" data-tr="Topluluk Kuralları" data-en="Community Guidelines">Topluluk Kuralları</a>
+      <a href="#" class="f-link" data-tr="Kullanıcı Sözleşmesi" data-en="User Agreement">Kullanıcı Sözleşmesi</a>
+      <a href="#" class="f-link" data-tr="Yayın İlkeleri" data-en="Publishing Principles">Yayın İlkeleri</a>
+      <a href="#" class="f-link" data-tr="İletişim" data-en="Contact">İletişim</a>
+    </div>
+    <div class="copyright" id="copy-text">&copy; 2026 Mitoskop. Tüm Hakları Saklıdır.</div>
+  </footer>
+</div>
+
+<!-- Makale Modal -->
+<div class="modal-overlay" id="articleModal" onclick="closeArticle()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <img src="" id="modalImg" class="modal-hero-img" alt="">
+    <div class="modal-body">
+      <div class="modal-header-area">
+        <div><span class="badge-modal" id="modalBadge"></span><h2 id="modalTitle" style="font-size:20px;color:#fff;"></h2></div>
+        <button class="modal-close-btn" onclick="closeArticle()">&times;</button>
+      </div>
+      <div class="modal-long-text" id="modalText"></div>
+    </div>
+  </div>
+</div>
+<button class="mobile-filter-trigger" onclick="toggleMobileSidebar()"><i class="fa-solid fa-filter"></i> Filtrele</button>
+</div><!-- /view-home -->
+<!-- KULLANICI PANELİ -->
+<div class="view" id="view-panel">
+  <aside class="p-sidebar">
+    <div class="p-logo" onclick="goToHome()">
+      <div class="brand-title">MİTOSKOP</div>
+      <div class="back-hint">← Ana Sayfaya Dön</div>
+    </div>
+    <nav class="p-nav">
+      <div class="pni active" id="pnav-genel" onclick="pShow('genel',this)"><div class="pni-l"><i class="fa-solid fa-house ic"></i> Genel Bakış</div></div>
+      <div class="pni" id="pnav-yazilarim" onclick="pShow('yazilarim',this)"><div class="pni-l"><i class="fa-solid fa-pen-nib ic"></i> Yazılarım</div></div>
+      <div class="pni" id="pnav-belgelerim" onclick="pShow('belgelerim',this)"><div class="pni-l"><i class="fa-solid fa-file-image ic"></i> Belge ve Görsellerim</div></div>
+      <div class="pni" id="pnav-kaydettiklerim" onclick="pShow('kaydettiklerim',this)"><div class="pni-l"><i class="fa-solid fa-bookmark ic"></i> Kaydettiklerim</div></div>
+      <div class="pni" id="pnav-ilt-p" onclick="togglePSub('psub-ilt',this)"><div class="pni-l"><i class="fa-solid fa-users ic"></i> İletişim</div><i class="fa-solid fa-chevron-right cv"></i></div>
+      <div class="psub" id="psub-ilt">
+        <div class="psi" id="pnav-tak" onclick="pShowSub('iletisim','tak',this)"><i class="fa-solid fa-user-group"></i> Takipçilerim</div>
+        <div class="psi" id="pnav-takip" onclick="pShowSub('iletisim','takip',this)"><i class="fa-solid fa-user-plus"></i> Takip Ettiklerim</div>
+        <div class="psi" id="pnav-arkas" onclick="pShowSub('iletisim','arkas',this)"><i class="fa-solid fa-handshake"></i> Arkadaşlarım</div>
+        <div class="psi" id="pnav-engel" onclick="pShowSub('iletisim','engel',this)"><i class="fa-solid fa-ban"></i> Engellediklerim</div>
+      </div>
+      <div class="pni" id="pnav-bld-p" onclick="togglePSub('psub-bld',this)"><div class="pni-l"><i class="fa-solid fa-bell ic"></i> Bildirimler</div><i class="fa-solid fa-chevron-right cv"></i></div>
+      <div class="psub" id="psub-bld">
+        <div class="psi" id="pnav-yorum" onclick="pShowSub('bildirimler','yorum',this)"><i class="fa-solid fa-comment"></i> Yazınıza Gelen Yorumlar</div>
+        <div class="psi" id="pnav-begeni" onclick="pShowSub('bildirimler','begeni',this)"><i class="fa-solid fa-heart"></i> Yazınıza Gelen Beğeniler</div>
+        <div class="psi" id="pnav-yayin" onclick="pShowSub('bildirimler','yayin',this)"><i class="fa-solid fa-circle-check"></i> İçeriğiniz Yayına Alındı</div>
+        <div class="psi" id="pnav-duyuru" onclick="pShowSub('bildirimler','duyuru',this)"><i class="fa-solid fa-bullhorn"></i> Mitoskop Duyuruları</div>
+      </div>
+      <div class="pni" id="pnav-hesap" onclick="pShow('hesap',this)"><div class="pni-l"><i class="fa-solid fa-gear ic"></i> Hesap Ayarlarım</div></div>
+    </nav>
+    <div class="p-logout"><button class="p-logout-btn" onclick="doLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış Yap</button></div>
+  </aside>
+
+  <main class="p-main">
+    <header class="p-topbar">
+      <div class="p-page-title" id="pTitle"><i class="fa-solid fa-table-columns" style="color:var(--primary);"></i> Kontrol Paneli</div>
+      <div class="p-topbar-r">
+        <div style="position:relative;">
+          <button class="btn-add-p" onclick="toggleAddDD(event)"><i class="fa-solid fa-plus"></i> Yeni İçerik Ekle <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;"></i></button>
+          <div class="add-dd" id="addDD">
+            <div class="add-ddi" onclick="openCF('yazi')"><i class="fa-solid fa-pen-nib"></i> Yazı Ekle</div>
+            <div class="add-dd-div"></div>
+            <div class="add-ddi" onclick="openCF('fotograf')"><i class="fa-solid fa-image"></i> Fotoğraf Ekle</div>
+            <div class="add-ddi" onclick="openCF('video')"><i class="fa-solid fa-video"></i> Video Ekle</div>
+            <div class="add-ddi" onclick="openCF('ses')"><i class="fa-solid fa-music"></i> Ses Dosyası Ekle</div>
+            <div class="add-ddi" onclick="openCF('harita')"><i class="fa-solid fa-map-location-dot"></i> Harita Ekle</div>
+          </div>
+        </div>
+        <div class="p-chip">
+          <img id="pChipImg" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" alt="">
+          <div><div class="p-chip-name" id="pChipName">Cenk Sancak</div><div class="p-chip-role">Kıdemli Araştırmacı</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-body">
+
+      <!-- GENEL BAKIŞ -->
+      <div class="ps active" id="ps-genel">
+        <div><h2 id="welcomeMsg" style="font-size:25px;margin-bottom:4px;">Hoş Geldin, Cenk!</h2><p style="color:var(--text-muted);font-size:13px;">İşte arşive yaptığın son kültürel katkıların özeti.</p></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-ic bg-pu"><i class="fa-solid fa-file-lines"></i></div><div><div class="stat-val" id="statYazi">24</div><div class="stat-lbl">Yayınlanan Yazı</div></div></div>
+          <div class="stat"><div class="stat-ic bg-gr"><i class="fa-solid fa-image"></i></div><div><div class="stat-val">156</div><div class="stat-lbl">Görsel / Belge Arşivi</div></div></div>
+          <div class="stat"><div class="stat-ic bg-ye"><i class="fa-solid fa-eye"></i></div><div><div class="stat-val">12.4K</div><div class="stat-lbl">Toplam Görüntülenme</div></div></div>
+          <div class="stat"><div class="stat-ic bg-re"><i class="fa-solid fa-heart"></i></div><div><div class="stat-val">845</div><div class="stat-lbl">Toplam Beğeni</div></div></div>
+        </div>
+        <div class="two-col">
+          <div class="pp">
+            <div class="pp-hdr"><div class="pp-title"><i class="fa-solid fa-folder-open"></i> Son Eklenen İçerikler</div><span class="pp-link" onclick="pShow('yazilarim',document.getElementById('pnav-yazilarim'))">Tümünü Gör <i class="fa-solid fa-chevron-right"></i></span></div>
+            <table><thead><tr><th>Başlık</th><th>Kategori</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="contentTbl">
+              <tr><td class="td-t">Ege Yöresi Zeybek Gelenekleri</td><td>Halk Oyunları</td><td>24 Haz 2026</td><td><span class="bdg bdg-pub">Yayında</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td class="td-t">Eski Bursa Konakları Ahşap İşçiliği</td><td>Halk Mimarisi</td><td>18 Haz 2026</td><td><span class="bdg bdg-pub">Yayında</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td class="td-t">Kayıp Sözlü Dağ Efsaneleri Derlemesi</td><td>Halk Edebiyatı</td><td>12 Haz 2026</td><td><span class="bdg bdg-rev">İnceleniyor</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+              <tr><td class="td-t">Toroslar Şerbet Tarifleri</td><td>Mutfak Kültürü</td><td>10 Haz 2026</td><td><span class="bdg bdg-dft">Taslak</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+            </tbody></table>
+          </div>
+          <div class="pp">
+            <div class="pp-hdr"><div class="pp-title"><i class="fa-solid fa-bell"></i> Bildirimler</div><span class="pp-link">Temizle</span></div>
+            <div class="nlist">
+              <div class="nrow"><div class="nic"><i class="fa-solid fa-comment"></i></div><div><div class="ntxt"><strong>Ahmet Yılmaz</strong>, "Zeybek Gelenekleri" yazınıza yorum yaptı.</div><div class="ntime">2 saat önce</div></div></div>
+              <div class="nrow"><div class="nic" style="color:var(--success);background:rgba(46,204,113,0.1)"><i class="fa-solid fa-check-double"></i></div><div><div class="ntxt">"Bursa Konakları" yazınız <strong>yayına alındı.</strong></div><div class="ntime">1 gün önce</div></div></div>
+              <div class="nrow"><div class="nic" style="color:#e74c3c;background:rgba(231,76,60,0.1)"><i class="fa-solid fa-heart"></i></div><div><div class="ntxt">Belgeniz <strong>50 beğeni</strong> dönüm noktasına ulaştı!</div><div class="ntime">3 gün önce</div></div></div>
+              <div class="nrow"><div class="nic" style="color:#f1c40f;background:rgba(241,196,15,0.1)"><i class="fa-solid fa-award"></i></div><div><div class="ntxt">Rütbeniz "Kıdemli Araştırmacı" seviyesine yükseltildi.</div><div class="ntime">1 hafta önce</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- YENİ İÇERİK EKLE -->
+      <div class="ps" id="ps-icerik-ekle">
+        <div><div class="sechd"><i class="fa-solid fa-plus-circle"></i><h2 id="cfTitle">Yazı Ekle</h2></div><p class="secdesc">Arşive yeni içerik eklemek için formu doldurun.</p></div>
+        <div class="cfbox">
+          <div class="cttabs">
+            <div class="cttab active" id="ctab-yazi" onclick="switchCT('yazi')"><i class="fa-solid fa-pen-nib"></i> Yazı</div>
+            <div class="cttab" id="ctab-fotograf" onclick="switchCT('fotograf')"><i class="fa-solid fa-image"></i> Fotoğraf</div>
+            <div class="cttab" id="ctab-video" onclick="switchCT('video')"><i class="fa-solid fa-video"></i> Video</div>
+            <div class="cttab" id="ctab-ses" onclick="switchCT('ses')"><i class="fa-solid fa-music"></i> Ses</div>
+            <div class="cttab" id="ctab-harita" onclick="switchCT('harita')"><i class="fa-solid fa-map-location-dot"></i> Harita</div>
+          </div>
+          <div class="cff active" id="cff-yazi">
+            <div class="fg"><label>Başlık</label><input type="text" placeholder="Yazınızın başlığını girin..."></div>
+            <div class="fg"><label>Kategori</label><input type="text" placeholder="Ör: Halk Müziği, El Sanatları..."></div>
+            <div class="fg"><label>İçerik</label><textarea rows="7" placeholder="Yazınızı buraya girin..."></textarea></div>
+            <div class="aibar"><button class="btn-ai-p" onclick="aiDuzelt(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zeka ile Düzelt</button></div>
+            <button class="btn-sub" onclick="submitContent('yazı')"><i class="fa-solid fa-floppy-disk"></i> Kaydet ve Gönder</button>
+          </div>
+          <div class="cff" id="cff-fotograf">
+            <div class="fg"><label>Başlık / Açıklama</label><input type="text" placeholder="Fotoğraf başlığı..."></div>
+            <div class="fg"><label>Kategori</label><input type="text" placeholder="Ör: Halk Mimarisi..."></div>
+            <div class="upzone" onclick="alert('Fotoğraf seçici açılıyor...')"><i class="fa-solid fa-image"></i><p>Fotoğrafı sürükleyin veya <span>bilgisayardan seçin</span></p><p style="font-size:11px;margin-top:5px;">JPG, PNG — maks. 20 MB</p></div>
+            <div class="fg"><label>Notlar</label><textarea rows="3" placeholder="Ek bilgiler..."></textarea></div>
+            <div class="aibar"><button class="btn-ai-p" onclick="aiDuzelt(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zeka ile Düzelt</button></div>
+            <button class="btn-sub" onclick="submitContent('fotoğraf')"><i class="fa-solid fa-floppy-disk"></i> Kaydet ve Gönder</button>
+          </div>
+          <div class="cff" id="cff-video">
+            <div class="fg"><label>Başlık</label><input type="text" placeholder="Video başlığı..."></div>
+            <div class="fg"><label>Kategori</label><input type="text" placeholder="Ör: Halk Oyunları..."></div>
+            <div class="upzone" onclick="alert('Video seçici açılıyor...')"><i class="fa-solid fa-video"></i><p>Videoyu sürükleyin veya <span>bilgisayardan seçin</span></p><p style="font-size:11px;margin-top:5px;">MP4, MOV — maks. 500 MB</p></div>
+            <div class="fg"><label>Açıklama</label><textarea rows="3" placeholder="Video hakkında..."></textarea></div>
+            <div class="aibar"><button class="btn-ai-p" onclick="aiDuzelt(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zeka ile Düzelt</button></div>
+            <button class="btn-sub" onclick="submitContent('video')"><i class="fa-solid fa-floppy-disk"></i> Kaydet ve Gönder</button>
+          </div>
+          <div class="cff" id="cff-ses">
+            <div class="fg"><label>Başlık</label><input type="text" placeholder="Ses kaydı başlığı..."></div>
+            <div class="fg"><label>Kategori</label><input type="text" placeholder="Ör: Halk Türküleri, Ağıt..."></div>
+            <div class="upzone" onclick="alert('Ses dosyası seçici açılıyor...')"><i class="fa-solid fa-music"></i><p>Ses dosyasını sürükleyin veya <span>bilgisayardan seçin</span></p><p style="font-size:11px;margin-top:5px;">MP3, WAV — maks. 100 MB</p></div>
+            <div class="fg"><label>Açıklama / Sözler</label><textarea rows="4" placeholder="Kayıt hakkında bilgi..."></textarea></div>
+            <div class="aibar"><button class="btn-ai-p" onclick="aiDuzelt(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zeka ile Düzelt</button></div>
+            <button class="btn-sub" onclick="submitContent('ses dosyası')"><i class="fa-solid fa-floppy-disk"></i> Kaydet ve Gönder</button>
+          </div>
+          <div class="cff" id="cff-harita">
+            <div class="fg"><label>Konum Adı</label><input type="text" placeholder="Ör: Zeybek Geleneğinin Yaşatıldığı Köyler..."></div>
+            <div class="fg"><label>Kategori</label><input type="text" placeholder="Ör: Kültürel Coğrafya..."></div>
+            <div class="fgrid"><div class="fg"><label>Enlem</label><input type="text" placeholder="38.9637"></div><div class="fg"><label>Boylam</label><input type="text" placeholder="35.2433"></div></div>
+            <div class="fg"><label>Açıklama</label><textarea rows="4" placeholder="Bu konumla ilgili kültürel bilgi..."></textarea></div>
+            <div class="aibar"><button class="btn-ai-p" onclick="aiDuzelt(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Yapay Zeka ile Düzelt</button></div>
+            <button class="btn-sub" onclick="submitContent('harita konumu')"><i class="fa-solid fa-floppy-disk"></i> Kaydet ve Gönder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- YAZILARIN -->
+      <div class="ps" id="ps-yazilarim">
+        <div><div class="sechd"><i class="fa-solid fa-pen-nib"></i><h2>Yazılarım</h2></div><p class="secdesc">Arşive eklediğiniz tüm makale ve yazılar.</p></div>
+        <div class="pp">
+          <div class="pp-hdr"><div class="pp-title"><i class="fa-solid fa-list"></i> Tüm Yazılar</div><button class="btn-add-p" style="position:static;font-size:12px;padding:7px 14px;" onclick="openCF('yazi')"><i class="fa-solid fa-plus"></i> Yeni Yazı</button></div>
+          <table><thead><tr><th>Başlık</th><th>Kategori</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+          <tbody id="yaziTbl">
+            <tr><td class="td-t">Ege Yöresi Zeybek Gelenekleri</td><td>Halk Oyunları</td><td>24 Haz 2026</td><td><span class="bdg bdg-pub">Yayında</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+            <tr><td class="td-t">Eski Bursa Konakları Ahşap İşçiliği</td><td>Halk Mimarisi</td><td>18 Haz 2026</td><td><span class="bdg bdg-pub">Yayında</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+            <tr><td class="td-t">Kayıp Sözlü Dağ Efsaneleri Derlemesi</td><td>Halk Edebiyatı</td><td>12 Haz 2026</td><td><span class="bdg bdg-rev">İnceleniyor</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+            <tr><td class="td-t">Toroslar Şerbet Tarifleri</td><td>Mutfak Kültürü</td><td>10 Haz 2026</td><td><span class="bdg bdg-dft">Taslak</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- BELGE VE GÖRSELLERİM -->
+      <div class="ps" id="ps-belgelerim">
+        <div><div class="sechd"><i class="fa-solid fa-file-image"></i><h2>Belge ve Görsellerim</h2></div><p class="secdesc">Arşive yüklediğiniz fotoğraflar, belgeler ve medya dosyaları.</p></div>
+        <div class="upzone" onclick="openCF('fotograf')"><i class="fa-solid fa-cloud-arrow-up"></i><p>Dosyalarınızı buraya sürükleyin veya <span>bilgisayardan seçin</span></p><p style="font-size:12px;margin-top:5px;">PNG, JPG, PDF, MP3 — maks. 50 MB</p></div>
+        <div class="pp"><div class="pp-hdr"><div class="pp-title"><i class="fa-solid fa-folder"></i> Yüklenen Dosyalar</div><span style="font-size:12px;color:var(--text-muted);">156 dosya</span></div><div class="empty-st"><i class="fa-solid fa-images"></i><p>Yüklenen dosyalar burada görüntülenecek.<br>Yukarıdaki alandan yeni dosya ekleyebilirsiniz.</p></div></div>
+      </div>
+
+      <!-- KAYDETTİKLERİM -->
+      <div class="ps" id="ps-kaydettiklerim">
+        <div><div class="sechd"><i class="fa-solid fa-bookmark"></i><h2>Kaydettiklerim</h2></div><p class="secdesc">Daha sonra okumak için kaydettiğiniz içerikler.</p></div>
+        <div class="bmg">
+          <div class="bmc"><div class="bmc-cat">Halk Müziği</div><div class="bmc-title">Karadeniz Kemençe Repertuvarı Üzerine Notlar</div><div class="bmc-auth">Dr. Elif Kaya · 8 Haz 2026</div></div>
+          <div class="bmc"><div class="bmc-cat">Halk İnançları</div><div class="bmc-title">Anadolu'da Göz Boncuğu Geleneğinin Kökenleri</div><div class="bmc-auth">Murat Demir · 3 Haz 2026</div></div>
+          <div class="bmc"><div class="bmc-cat">El Sanatları</div><div class="bmc-title">Isparta Halıcılığında Semboller ve Anlamları</div><div class="bmc-auth">Zeynep Arslan · 28 May 2026</div></div>
+        </div>
+      </div>
+
+      <!-- İLETİŞİM -->
+      <div class="ps" id="ps-iletisim">
+        <div><div class="sechd"><i class="fa-solid fa-users"></i><h2 id="iltTitle">Takipçilerim</h2></div><p class="secdesc" id="iltDesc">Sizi takip eden kullanıcılar.</p></div>
+        <div class="tabbar">
+          <div class="tabbtn active" id="itab-tak" onclick="switchITab('tak')">Takipçilerim</div>
+          <div class="tabbtn" id="itab-takip" onclick="switchITab('takip')">Takip Ettiklerim</div>
+          <div class="tabbtn" id="itab-arkas" onclick="switchITab('arkas')">Arkadaşlarım</div>
+          <div class="tabbtn" id="itab-engel" onclick="switchITab('engel')">Engellediklerim</div>
+        </div>
+        <div class="ulist" id="ilist-tak"><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=11" alt=""><div><div class="uname">Ahmet Yılmaz</div><div class="usub">Halk Edebiyatı Araştırmacısı</div></div></div><button class="btsm out">Takip Et</button></div><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=5" alt=""><div><div class="uname">Zeynep Arslan</div><div class="usub">Etnomüzikolog</div></div></div><button class="btsm out">Takip Et</button></div><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=33" alt=""><div><div class="uname">Murat Demir</div><div class="usub">Kültürel Miras Uzmanı</div></div></div><button class="btsm out">Takip Et</button></div></div>
+        <div class="ulist" id="ilist-takip" style="display:none"><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=20" alt=""><div><div class="uname">Dr. Elif Kaya</div><div class="usub">Folklorist, Ankara Üniversitesi</div></div></div><button class="btsm out">Takibi Bırak</button></div><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=47" alt=""><div><div class="uname">Hasan Çelik</div><div class="usub">Arkeolog</div></div></div><button class="btsm out">Takibi Bırak</button></div></div>
+        <div class="ulist" id="ilist-arkas" style="display:none"><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=11" alt=""><div><div class="uname">Ahmet Yılmaz</div><div class="usub">Halk Edebiyatı Araştırmacısı</div></div></div><button class="btsm out">Mesaj Gönder</button></div><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=20" alt=""><div><div class="uname">Dr. Elif Kaya</div><div class="usub">Folklorist</div></div></div><button class="btsm out">Mesaj Gönder</button></div></div>
+        <div class="ulist" id="ilist-engel" style="display:none"><div class="urow"><div class="urow-l"><img class="uav" src="https://i.pravatar.cc/80?img=60" alt=""><div><div class="uname">Bilinmeyen Kullanıcı</div><div class="usub">—</div></div></div><button class="btsm dng">Engeli Kaldır</button></div></div>
+      </div>
+
+      <!-- BİLDİRİMLER -->
+      <div class="ps" id="ps-bildirimler">
+        <div><div class="sechd"><i class="fa-solid fa-bell"></i><h2 id="bldTitle">Yazınıza Gelen Yorumlar</h2></div><p class="secdesc" id="bldDesc">Yazılarınıza yapılan yorum bildirimleri.</p></div>
+        <div class="tabbar">
+          <div class="tabbtn active" id="btab-yorum" onclick="switchBTab('yorum')">Yorumlar</div>
+          <div class="tabbtn" id="btab-begeni" onclick="switchBTab('begeni')">Beğeniler</div>
+          <div class="tabbtn" id="btab-yayin" onclick="switchBTab('yayin')">Yayına Alındı</div>
+          <div class="tabbtn" id="btab-duyuru" onclick="switchBTab('duyuru')">Duyurular</div>
+        </div>
+        <div class="nfl" id="blist-yorum"><div class="nfi"><div class="nic"><i class="fa-solid fa-comment"></i></div><div style="flex:1"><div class="ntxt"><strong>Ahmet Yılmaz</strong>, "Zeybek Gelenekleri" yazınıza yorum yaptı: "Çok kapsamlı bir çalışma."</div><div class="ntime">2 saat önce</div></div><div class="ndot"></div></div><div class="nfi"><div class="nic"><i class="fa-solid fa-comment"></i></div><div style="flex:1"><div class="ntxt"><strong>Zeynep Arslan</strong>, "Bursa Konakları" yazınıza yorum yaptı.</div><div class="ntime">1 gün önce</div></div></div></div>
+        <div class="nfl" id="blist-begeni" style="display:none"><div class="nfi"><div class="nic" style="color:#e74c3c;background:rgba(231,76,60,0.1)"><i class="fa-solid fa-heart"></i></div><div style="flex:1"><div class="ntxt"><strong>Murat Demir</strong>, "Zeybek Gelenekleri" yazınızı beğendi.</div><div class="ntime">3 saat önce</div></div><div class="ndot"></div></div><div class="nfi"><div class="nic" style="color:#e74c3c;background:rgba(231,76,60,0.1)"><i class="fa-solid fa-heart"></i></div><div style="flex:1"><div class="ntxt">Belgeniz <strong>50 beğeni</strong> dönüm noktasına ulaştı!</div><div class="ntime">3 gün önce</div></div></div></div>
+        <div class="nfl" id="blist-yayin" style="display:none"><div class="nfi"><div class="nic" style="color:var(--success);background:rgba(46,204,113,0.1)"><i class="fa-solid fa-circle-check"></i></div><div style="flex:1"><div class="ntxt">Tebrikler! "Bursa Konakları" yazınız editörler tarafından <strong>yayına alındı.</strong></div><div class="ntime">1 gün önce</div></div><div class="ndot"></div></div></div>
+        <div class="nfl" id="blist-duyuru" style="display:none"><div class="nfi"><div class="nic" style="color:#f1c40f;background:rgba(241,196,15,0.1)"><i class="fa-solid fa-bullhorn"></i></div><div style="flex:1"><div class="ntxt">Mitoskop Arşiv Haftası başladı! 7–14 Temmuz tarihleri arasında eklenen içerikler öne çıkarılacak.</div><div class="ntime">2 gün önce</div></div><div class="ndot"></div></div><div class="nfi"><div class="nic" style="color:#f1c40f;background:rgba(241,196,15,0.1)"><i class="fa-solid fa-bullhorn"></i></div><div style="flex:1"><div class="ntxt">Yeni özellik: Ses arşivi modülü tüm kullanıcılara açıldı.</div><div class="ntime">1 hafta önce</div></div></div></div>
+      </div>
+
+      <!-- HESAP AYARLARIM -->
+      <div class="ps" id="ps-hesap">
+        <div><div class="sechd"><i class="fa-solid fa-gear"></i><h2>Hesap Ayarlarım</h2></div><p class="secdesc">Profil bilgilerinizi ve hesap tercihlerinizi buradan düzenleyebilirsiniz.</p></div>
+        <div class="pp"><div class="sectitle">Profil Fotoğrafı</div><div class="av-upload"><img id="avPrev" class="av-img" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" alt=""><div class="av-acts"><p>Profil fotoğrafınızı değiştirmek için aşağıdaki butona tıklayın.<br>JPG veya PNG, en fazla 5 MB.</p><input type="file" id="avInput" accept="image/*" style="display:none" onchange="previewAv(event)"><button class="btn-av" onclick="document.getElementById('avInput').click()"><i class="fa-solid fa-camera"></i> Fotoğraf Seç / Değiştir</button></div></div></div>
+        <div class="pp">
+          <div class="sectitle">Profil Bilgileri</div>
+          <div class="fgrid">
+            <div class="fg"><label>Ad Soyad</label><input type="text" id="setName" value="Cenk Sancak"></div>
+            <div class="fg"><label>Kullanıcı Adı</label><input type="text" value="cenksancak"></div>
+            <div class="fg"><label>E-posta</label><input type="email" id="setEmail" value="cenk@mitoskop.com"></div>
+            <div class="fg"><label>Uzmanlık Alanı</label><input type="text" value="Halk Kültürü ve Folkloristik" placeholder="Uzmanlık alanınızı yazın..."></div>
+            <div class="fg"><label>Üyelik Başlangıç Tarihi</label><input type="text" value="15 Ocak 2024" readonly style="opacity:0.6;cursor:default;"></div>
+            <div class="fg full"><label>Biyografi</label><textarea>Anadolu kültürel mirası üzerine çalışan bağımsız bir araştırmacı ve arşivci.</textarea></div>
+          </div>
+        </div>
+        <div class="pp"><div class="sectitle">Şifre Değiştir</div><div class="fgrid"><div class="fg"><label>Mevcut Şifre</label><input type="password" placeholder="••••••••"></div><div class="fg"><label>Yeni Şifre</label><input type="password" placeholder="••••••••"></div></div></div>
+        <div><button class="btn-save" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Değişiklikleri Kaydet</button></div>
+      </div>
+
+    </div><!-- /p-body -->
+  </main>
+</div><!-- /view-panel -->
+<script>
+/* ── KULLANICI YÖNETİMİ ── */
+const DEMO={name:'Cenk Sancak',email:'cenk@mitoskop.com',pass:'123456',avatar:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80'};
+const getU=()=>{try{return JSON.parse(localStorage.getItem('mito_u'));}catch(e){return null;}};
+const setU=u=>localStorage.setItem('mito_u',JSON.stringify(u));
+const clearU=()=>localStorage.removeItem('mito_u');
+
+function applyUI(){
+  const u=getU();
+  if(u){
+    document.getElementById('headerAuth').style.display='none';
+    document.getElementById('headerUser').style.display='flex';
+    document.getElementById('huImg').src=u.avatar;
+    document.getElementById('huName').textContent=u.name.split(' ')[0];
+    document.getElementById('pChipImg').src=u.avatar;
+    document.getElementById('pChipName').textContent=u.name;
+    document.getElementById('avPrev').src=u.avatar;
+    document.getElementById('welcomeMsg').textContent='Hoş Geldin, '+u.name.split(' ')[0]+'!';
+    document.getElementById('setName').value=u.name;
+    document.getElementById('setEmail').value=u.email;
+  } else {
+    document.getElementById('headerAuth').style.display='flex';
+    document.getElementById('headerUser').style.display='none';
+  }
+}
+
+/* ── AUTH ── */
+function openAuth(tab){document.getElementById('authOverlay').classList.add('open');switchAuthTab(tab);}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('open');}
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('form-login').classList.toggle('active',tab==='login');
+  document.getElementById('form-register').classList.toggle('active',tab==='register');
+  document.getElementById('li-err').classList.remove('show');
+  document.getElementById('rg-err').classList.remove('show');
+}
+function doLogin(){
+  const e=document.getElementById('li-email').value.trim();
+  const p=document.getElementById('li-pass').value;
+  if(e===DEMO.email&&p===DEMO.pass){setU({name:DEMO.name,email:DEMO.email,avatar:DEMO.avatar});closeAuth();applyUI();goToPanel();}
+  else{document.getElementById('li-err').classList.add('show');}
+}
+function doRegister(){
+  const n=document.getElementById('rg-name').value.trim();
+  const e=document.getElementById('rg-email').value.trim();
+  const p=document.getElementById('rg-pass').value;
+  if(!n||!e||p.length<6){document.getElementById('rg-err').classList.add('show');return;}
+  setU({name:n,email:e,avatar:'https://i.pravatar.cc/150?img=68'});closeAuth();applyUI();goToPanel();
+}
+function doLogout(){clearU();applyUI();goToHome();}
+
+/* ── SAYFA GEÇİŞLERİ ── */
+function goToHome(){
+  document.getElementById('view-home').classList.add('active');
+  document.getElementById('view-panel').classList.remove('active');
+  document.body.style.overflow='';
+}
+function goToPanel(){
+  if(!getU()){openAuth('login');return;}
+  document.getElementById('view-home').classList.remove('active');
+  document.getElementById('view-panel').classList.add('active');
+  document.body.style.overflow='hidden';
+  pShow('genel',document.getElementById('pnav-genel'));
+}
+
+/* ── PANEL NAV ── */
+const pSecs=['genel','icerik-ekle','yazilarim','belgelerim','kaydettiklerim','iletisim','bildirimler','hesap'];
+const pT={
+  'genel':{i:'fa-table-columns',t:'Kontrol Paneli'},
+  'icerik-ekle':{i:'fa-plus-circle',t:'Yeni İçerik Ekle'},
+  'yazilarim':{i:'fa-pen-nib',t:'Yazılarım'},
+  'belgelerim':{i:'fa-file-image',t:'Belge ve Görsellerim'},
+  'kaydettiklerim':{i:'fa-bookmark',t:'Kaydettiklerim'},
+  'iletisim':{i:'fa-users',t:'İletişim'},
+  'bildirimler':{i:'fa-bell',t:'Bildirimler'},
+  'hesap':{i:'fa-gear',t:'Hesap Ayarlarım'}
+};
+function pShow(id,navEl){
+  pSecs.forEach(s=>document.getElementById('ps-'+s).classList.remove('active'));
+  document.getElementById('ps-'+id).classList.add('active');
+  document.querySelectorAll('.pni').forEach(el=>el.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  const t=pT[id];
+  if(t) document.getElementById('pTitle').innerHTML=`<i class="fa-solid ${t.i}" style="color:var(--primary);"></i> ${t.t}`;
+  closeAddDD();
+  document.querySelector('.p-main').scrollTop=0;
+}
+function togglePSub(subId,parentEl){
+  const sub=document.getElementById(subId);
+  const isOpen=sub.classList.contains('open');
+  sub.classList.toggle('open');
+  parentEl.classList.toggle('open');
+  if(!isOpen){
+    if(subId==='psub-ilt') pShowSub('iletisim','tak',document.getElementById('pnav-tak'));
+    if(subId==='psub-bld') pShowSub('bildirimler','yorum',document.getElementById('pnav-yorum'));
+  }
+}
+function pShowSub(parent,subId,navEl){
+  pShow(parent,null);
+  document.querySelectorAll('.pni,.psi').forEach(el=>el.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  if(parent==='iletisim'){
+    ['tak','takip','arkas','engel'].forEach(id=>{
+      document.getElementById('ilist-'+id).style.display='none';
+      document.getElementById('itab-'+id).classList.remove('active');
+    });
+    document.getElementById('ilist-'+subId).style.display='flex';
+    document.getElementById('itab-'+subId).classList.add('active');
+    const lbl={'tak':'Takipçilerim','takip':'Takip Ettiklerim','arkas':'Arkadaşlarım','engel':'Engellediklerim'};
+    const dsc={'tak':'Sizi takip eden kullanıcılar.','takip':'Takip ettiğiniz kullanıcılar.','arkas':'Karşılıklı takiptesiniz.','engel':'Engellediğiniz kullanıcılar.'};
+    document.getElementById('iltTitle').textContent=lbl[subId];
+    document.getElementById('iltDesc').textContent=dsc[subId];
+  }
+  if(parent==='bildirimler'){
+    ['yorum','begeni','yayin','duyuru'].forEach(id=>{
+      document.getElementById('blist-'+id).style.display='none';
+      document.getElementById('btab-'+id).classList.remove('active');
+    });
+    document.getElementById('blist-'+subId).style.display='flex';
+    document.getElementById('btab-'+subId).classList.add('active');
+    const lbl2={'yorum':'Yazınıza Gelen Yorumlar','begeni':'Yazınıza Gelen Beğeniler','yayin':'İçeriğiniz Yayına Alındı','duyuru':'Mitoskop Duyuruları'};
+    const dsc2={'yorum':'Yazılarınıza yapılan yorumlar.','begeni':'Yazılarınıza gelen beğeniler.','yayin':'Editörler tarafından onaylanan içerikleriniz.','duyuru':'Platform duyuruları.'};
+    document.getElementById('bldTitle').textContent=lbl2[subId];
+    document.getElementById('bldDesc').textContent=dsc2[subId];
+  }
+}
+function switchITab(id){pShowSub('iletisim',id,document.getElementById('pnav-'+id));}
+function switchBTab(id){const m={'yorum':'pnav-yorum','begeni':'pnav-begeni','yayin':'pnav-yayin','duyuru':'pnav-duyuru'};pShowSub('bildirimler',id,document.getElementById(m[id]));}
+
+/* ── YENİ İÇERİK ── */
+function toggleAddDD(e){e.stopPropagation();document.getElementById('addDD').classList.toggle('open');}
+function closeAddDD(){document.getElementById('addDD').classList.remove('open');}
+document.addEventListener('click',closeAddDD);
+const ctLbl={yazi:'Yazı Ekle',fotograf:'Fotoğraf Ekle',video:'Video Ekle',ses:'Ses Dosyası Ekle',harita:'Harita Ekle'};
+function openCF(type){pShow('icerik-ekle',null);switchCT(type);closeAddDD();}
+function switchCT(type){
+  ['yazi','fotograf','video','ses','harita'].forEach(t=>{
+    document.getElementById('ctab-'+t).classList.remove('active');
+    document.getElementById('cff-'+t).classList.remove('active');
+  });
+  document.getElementById('ctab-'+type).classList.add('active');
+  document.getElementById('cff-'+type).classList.add('active');
+  document.getElementById('cfTitle').textContent=ctLbl[type];
+}
+function aiDuzelt(btn){
+  const o=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Düzeltiliyor...';btn.disabled=true;
+  setTimeout(()=>{btn.innerHTML='<i class="fa-solid fa-check"></i> Tamamlandı!';setTimeout(()=>{btn.innerHTML=o;btn.disabled=false;},1500);},2000);
+}
+function submitContent(type){
+  const n=document.getElementById('statYazi');n.textContent=parseInt(n.textContent)+1;
+  const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+  const row=`<tr><td class="td-t">Yeni ${type} — ${new Date().toLocaleDateString('tr')}</td><td>—</td><td>${date}</td><td><span class="bdg bdg-rev">İnceleniyor</span></td><td class="act"><button class="btic"><i class="fa-solid fa-pen"></i></button><button class="btic"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+  document.getElementById('contentTbl').insertAdjacentHTML('afterbegin',row);
+  document.getElementById('yaziTbl').insertAdjacentHTML('afterbegin',row);
+  pShow('genel',document.getElementById('pnav-genel'));
+}
+
+/* ── HESAP ── */
+function previewAv(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const s=ev.target.result;
+    document.getElementById('avPrev').src=s;
+    document.getElementById('pChipImg').src=s;
+    document.getElementById('huImg').src=s;
+    const u=getU();if(u){u.avatar=s;setU(u);}
+  };r.readAsDataURL(f);
+}
+function saveSettings(){
+  const u=getU();if(!u)return;
+  u.name=document.getElementById('setName').value||u.name;
+  u.email=document.getElementById('setEmail').value||u.email;
+  setU(u);applyUI();
+  const btn=document.querySelector('.btn-save');const o=btn.innerHTML;
+  btn.innerHTML='<i class="fa-solid fa-check"></i> Kaydedildi!';
+  setTimeout(()=>{btn.innerHTML=o;},2000);
+}
+
+/* ── ANA SAYFA: MAKALE DB ── */
+const aDB={
+  sergi:{title_tr:"Anadolu Kıyafetleri Sergisi",title_en:"Anatolian Clothes Exhibition",badge_tr:"Etnoloji Sergi Duyurusu",badge_en:"Ethnology Exhibition",img:"https://images.pexels.com/photos/15454589/pexels-photo-15454589.jpeg?auto=compress&cs=tinysrgb&w=650",text_tr:"Bu görkemli sergi, Anadolu'nun yedi bölgesinden derlenmiş asırlık giyim kuşam kültürünü gün yüzüne çıkarıyor. Geleneksel gelinlikler, gümüş işlemeli cepkenler, kök boyalı ipek yazmalar ve el emeği çarıklar etnoloji uzmanlarımızın anlatımlarıyla ziyaretçilere sunuluyor.",text_en:"This magnificent exhibition unearths centuries-old clothing culture gathered from seven regions of Anatolia. Traditional wedding dresses, silver-embroidered jackets, root-dyed silk scarves and hand-crafted sandals are presented to visitors with commentary from our ethnology experts."},
+  senlik:{title_tr:"Geleneksel Yayla Şenlikleri",title_en:"Traditional Highland Festivals",badge_tr:"Şenlik ve Kutlama",badge_en:"Festival and Celebration",img:"https://images.pexels.com/photos/22873321/pexels-photo-22873321.jpeg?auto=compress&cs=tinysrgb&w=650",text_tr:"Toroslar'ın temiz zirvelerinde asırlardır devam eden yaylacılık göçü ritüeli, bu yıl devasa bir halk festivaline dönüşüyor. Çevre illerden gelen folklor ekiplerinin oyunları ve yayla obalarında sunulan yöresel ikramlarla kültürel bellek canlanıyor.",text_en:"The highland migration ritual, continuing for centuries in the Taurus Mountains, turns into a huge public festival this year. Cultural memory is revived with folklore performances and local treats."},
+  corba:{title_tr:"Düğün Çorbası ve Sofra Gelenekleri",title_en:"Wedding Soup and Table Traditions",badge_tr:"Mutfak Kültürü",badge_en:"Culinary Culture",img:"https://images.pexels.com/photos/6262224/pexels-photo-6262224.jpeg?auto=compress&cs=tinysrgb&w=650",text_tr:"Köy düğünlerinde sabaha karşı yakılan odun ateşlerindeki dev kazanlarda saatlerce kaynatılan geleneksel düğün çorbası, sadece bir yemek değil, toplumsal yardımlaşmanın simgesidir. Çorbanın dövülmesinden sofradaki oturma düzenine kadar tüm ritüeller derlenmiştir.",text_en:"Traditional wedding soup, boiled for hours in huge cauldrons on wood fires, is not just a dish but a symbol of social solidarity. All rituals from preparation to serving have been compiled."},
+  konak:{title_tr:"Ahşap Yapı Malzemeleri ve İşçilik",title_en:"Wooden Building Materials",badge_tr:"Halk Mimarisi",badge_en:"Vernacular Architecture",img:"https://images.pexels.com/photos/36420802/pexels-photo-36420802.jpeg?auto=compress&cs=tinysrgb&w=650",text_tr:"Safranbolu ve Karadeniz mimarisinin temelini oluşturan ahşap karkas yapılar, çivi kullanılmadan birbirine geçme teknikleriyle yüzyıllardır ayakta kalmayı başarıyor. Ustaların ağaç seçiminden kerestenin işlenmesine dair kaybolmaya yüz tutmuş bilgiler burada.",text_en:"Wooden carcass structures manage to stand for centuries with interlocking techniques without nails. Here you will find disappearing knowledge about tree selection and timber processing from master craftsmen."},
+  efsane:{title_tr:"Kayıp Sözlü Dağ Efsaneleri",title_en:"Lost Oral Mountain Myths",badge_tr:"Halk Edebiyatı",badge_en:"Folk Literature",img:"https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=650&q=80",text_tr:"Ulaşımı zor dağ köylerindeki yaşlılardan ses cihazlarıyla derlenen bu efsaneler, dağların koruyucu ruhları ve doğaüstü varlıklar üzerine odaklanıyor. Yazılı literatürde hiç bulunmayan bu anlatılar mitolojik hafızamızı koruyor.",text_en:"Compiled from elders in mountain villages, these legends focus on guardian spirits and supernatural beings. These narratives, never found in written literature, protect our mythological memory."},
+  yilan:{title_tr:"Rüyada Yılan Görmek",title_en:"Seeing a Snake in a Dream",badge_tr:"Halk İnançları",badge_en:"Folk Beliefs",img:"https://images.pexels.com/photos/12149595/pexels-photo-12149595.jpeg?auto=compress&cs=tinysrgb&w=650",text_tr:"Anadolu folklorunda rüya tabirleri, toplulukların psikolojik hafıza haritasını verir. Rüyada yılan görmek, genellikle yakın çevredeki gizli bir düşmana ya da bazen toprağın altındaki saklı bir berekete yorulur. Yöre yöre farklı anlatım kalıpları derlenmiştir.",text_en:"Dream interpretations in Anatolian folklore reveal the psychological memory map of communities. Seeing a snake is usually interpreted as a hidden enemy or hidden fertility beneath the ground."},
+  dernek1:{title_tr:"Anadolu Kültür Derneği",title_en:"Anatolian Culture Association",badge_tr:"Topluluk Tanıtımı",badge_en:"Community Promo",img:"https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=650&q=80",text_tr:"Dernek, Anadolu'nun kaybolma tehlikesi altındaki yerel danslarını, ritüel müziklerini ve saha derlemelerini tek bir dijital çatıda topluyor. Düzenli kültürel paneller ve gençlik kamplarıyla kuşaklararası bağ güçlendiriliyor.",text_en:"The association gathers endangered local dances, ritual music, and field compilations under a single digital roof. Intergenerational bonds are strengthened through regular cultural panels and youth camps."},
+  dernek2:{title_tr:"Bahadın Kültür ve Dayanışma Derneği",title_en:"Bahadin Culture Association",badge_tr:"Kültür ve Dayanışma",badge_en:"Culture and Solidarity",img:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=650&q=80",text_tr:"Bahadın bölgesinin köklü sözlü tarihini, halk bilgisi birikimini ve toplumsal dayanışma geleneklerini yaşatmak amacıyla kurulmuş örnek bir sivil toplum merkezidir. Özgün vizyonuyla kültürel arşiv taramaları yapmaktadır.",text_en:"An exemplary civil society center established to preserve the oral history, folk knowledge, and social solidarity traditions of the Bahadin region. It conducts cultural archive surveys with an original vision."}
+};
+let curLang='tr';
+function fmtEn(t,l){if(!t||l!=='en')return t;return t.replace(/İ/g,'I').replace(/i/g,'I');}
+function openArticle(id){
+  const d=aDB[id];if(!d)return;
+  document.getElementById('modalImg').src=d.img;
+  document.getElementById('modalTitle').innerText=fmtEn(curLang==='tr'?d.title_tr:d.title_en,curLang);
+  document.getElementById('modalBadge').innerText=curLang==='tr'?d.badge_tr:d.badge_en;
+  document.getElementById('modalText').innerText=curLang==='tr'?d.text_tr:d.text_en;
+  document.getElementById('articleModal').classList.add('open');
+}
+function closeArticle(){document.getElementById('articleModal').classList.remove('open');}
+function toggleAccordion(el){
+  const c=el.nextElementSibling,i=el.querySelector('i');
+  if(c.style.display==='flex'){c.style.display='none';i.style.transform='rotate(0deg)';}
+  else{c.style.display='flex';i.style.transform='rotate(180deg)';}
+}
+function toggleMobileSidebar(){document.getElementById('mobileSidebar').classList.toggle('mobile-open');}
+function restoreText(){
+  const btn=event.currentTarget,ta=document.getElementById('aiText');
+  btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> ...';btn.disabled=true;
+  setTimeout(()=>{ta.value=curLang==='tr'?"Bu bölgede asırlardır anlatılan köklü bir efsaneye göre; dağ silsilesinde yaşadığına inanılan mistik bir kurt tasviri mevcuttur. Bu sözlü kültür ürünü günümüze kadar ulaşmıştır.":"According to a legend told for centuries in this region, there is a mystical description of a wolf believed to live in the mountain range. This oral cultural product has survived to the present day.";btn.innerHTML='<i class="fa-solid fa-check"></i> OK';btn.disabled=false;},1500);
+}
+function enhanceImage(){
+  const btn=event.currentTarget,l=document.getElementById('scanLine'),img=document.getElementById('aiImage');
+  l.style.display='block';
+  setTimeout(()=>{l.style.display='none';img.style.filter='grayscale(0%) contrast(100%) blur(0px)';btn.innerHTML='<i class="fa-solid fa-check"></i> Done';},2000);
+}
+let audioCtx=null;
+function playAudioSim(btn,type){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(btn.firstChild.classList.contains('fa-stop')){btn.innerHTML='<i class="fa-solid fa-play"></i>';return;}
+  btn.innerHTML='<i class="fa-solid fa-stop"></i>';
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  if(type==='cizirti'){osc.type='sawtooth';osc.frequency.setValueAtTime(120,audioCtx.currentTime);gain.gain.setValueAtTime(0.01,audioCtx.currentTime);}
+  else{osc.type='sine';osc.frequency.setValueAtTime(340,audioCtx.currentTime);gain.gain.setValueAtTime(0.03,audioCtx.currentTime);}
+  osc.start();setTimeout(()=>{osc.stop();btn.innerHTML='<i class="fa-solid fa-play"></i>';},1500);
+}
+
+/* ── DİL ── */
+const dict={
+  tr:{geo:"Coğrafi Konum",doc:"Belge Türü",culture:"Kültürel Konular",c_i:"Ülke Girin...",s_i:"Eyalet / Bölge Girin...",ci_i:"İl Girin...",d_i:"İlçe Girin...",v_i:"Köy / Mahalle Girin...",opt_all:"Tümü",opt_y:"Yazı",opt_f:"Fotoğraf",opt_v:"Video",opt_h:"Harita",opt_s:"Ses",h_d:"Duyurular",h_s:"Son Paylaşılanlar",h_o:"Öne Çıkanlar",h_k:"Kültür & Folklor Dernekleri",ai_l:"Dil Tercihi",ai_t1:"AI Metin Editörü",ai_d1:"Halk hikayelerindeki imla ve üslubu yapay zeka ile otomatik düzeltin.",ai_b1:"AI ile Düzenle",ai_t2:"AI Görsel Restorasyon",ai_d2:"Eski, yıpranmış arşiv fotoğraflarını canlandırın.",ai_b2:"AI Restorasyonu Uygula",ai_t3:"AI Ses İyileştirici",ai_d3:"Derleme ses kayıtlarındaki arka plan cızırtılarını filtreleyin.",au_t1:"Ham Kayıt (Cızırtılı)",au_t2:"AI Filtrelenmiş Temiz Ses",mi:"14k İzlenme",mp:"Popüler İçerik",copy:"© 2026 Mitoskop. Tüm Hakları Saklıdır."},
+  en:{geo:"Geographic Location",doc:"Document Type",culture:"Cultural Content",c_i:"Enter Country...",s_i:"Enter State / Region...",ci_i:"Enter City...",d_i:"Enter District...",v_i:"Enter Village...",opt_all:"All",opt_y:"Text",opt_f:"Photograph",opt_v:"Video",opt_h:"Map",opt_s:"Audio",h_d:"Announcements",h_s:"Recently Shared",h_o:"Featured Content",h_k:"Cultural & Folklore Associations",ai_l:"Language Select",ai_t1:"AI Text Editor",ai_d1:"Automatically fix grammar and style in folk tales using artificial intelligence.",ai_b1:"Edit with AI",ai_t2:"AI Visual Restoration",ai_d2:"Revitalize old, damaged archive photographs.",ai_b2:"Apply AI Restoration",ai_t3:"AI Audio Enhancer",ai_d3:"Filter out background noise from compiled audio field records.",au_t1:"Raw Record (Noisy)",au_t2:"AI Filtered Clean Audio",mi:"14k Views",mp:"Popular Content",copy:"© 2026 Mitoskop. All Rights Reserved."}
+};
+function changeLanguage(lang){
+  curLang=lang;document.documentElement.lang=lang;
+  document.querySelectorAll('.card-title,.brand-title,.section-header,.filter-title,.ai-panel-title').forEach(el=>{el.lang=lang;});
+  const l=dict[lang];
+  const sT=(id,v)=>{const el=document.getElementById(id);if(el)el.innerText=v;};
+  const sP=(id,v)=>{const el=document.getElementById(id);if(el)el.placeholder=v;};
+  sT('lbl-geo',l.geo);sT('lbl-doc',l.doc);sT('lbl-culture',l.culture);
+  sP('inp-country',l.c_i);sP('inp-state',l.s_i);sP('inp-city',l.ci_i);sP('inp-district',l.d_i);sP('inp-village',l.v_i);
+  sT('opt-all',l.opt_all);sT('opt-yazi',l.opt_y);sT('opt-foto',l.opt_f);sT('opt-video',l.opt_v);sT('opt-harita',l.opt_h);sT('opt-ses',l.opt_s);
+  document.getElementById('head-duyuru').innerHTML=`<i class="fa-solid fa-bullhorn" style="color:#ff7675;"></i> ${fmtEn(l.h_d,lang)}`;
+  document.getElementById('head-son').innerHTML=`<i class="fa-solid fa-clock" style="color:#00cec9;"></i> ${fmtEn(l.h_s,lang)}`;
+  document.getElementById('head-one').innerHTML=`<i class="fa-solid fa-star" style="color:#fdcb6e;"></i> ${fmtEn(l.h_o,lang)}`;
+  document.getElementById('head-dernek').innerHTML=`<i class="fa-solid fa-users" style="color:#a8e6cf;"></i> ${fmtEn(l.h_k,lang)}`;
+  ['sergi','senlik','corba','konak','efsane','yilan','dernek1','dernek2'].forEach(k=>{
+    const d=aDB[k];
+    sT('t-'+k,fmtEn(lang==='tr'?d.title_tr:d.title_en,lang));
+    sT('tx-'+k,lang==='tr'?d.text_tr.substring(0,100)+'...':d.text_en.substring(0,100)+'...');
+    sT('bd-'+k,fmtEn(lang==='tr'?d.badge_tr:d.badge_en,lang));
+  });
+  sT('lbl-lang',l.ai_l);sT('ai-title1',l.ai_t1);sT('ai-desc1',l.ai_d1);sT('ai-btn1',l.ai_b1);
+  sT('ai-title2',l.ai_t2);sT('ai-desc2',l.ai_d2);sT('ai-btn2',l.ai_b2);
+  sT('ai-title3',l.ai_t3);sT('ai-desc3',l.ai_d3);sT('au-track1',l.au_t1);sT('au-track2',l.au_t2);
+  sT('meta-izlenme',l.mi);sT('meta-populer',l.mp);
+  document.querySelectorAll('.tax-item').forEach(el=>{const t=el.getAttribute('data-'+lang);if(t)el.innerText=t;});
+  document.querySelectorAll('.f-link').forEach(el=>{const t=el.getAttribute('data-'+lang);if(t)el.innerText=t;});
+  sT('copy-text',l.copy);
+}
+
+document.querySelector('.trigger-filter').addEventListener('change',function(e){
+  document.querySelectorAll('#dynamic-feed .culture-card').forEach(c=>{
+    c.style.display=e.target.checked&&c.getAttribute('data-category')!=='yemek'?'none':'block';
+  });
+});
+
+/* ── INIT ── */
+applyUI();
+</script>
+</body>
+</html>
