@@ -137,6 +137,97 @@ footer{grid-column:1/-1;background:var(--bg-card);border-top:1px solid var(--bor
 .mobile-filter-trigger{display:none;position:fixed;bottom:20px;left:20px;background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:20px;font-size:13px;cursor:pointer;z-index:100;gap:8px;align-items:center;}
 @media(max-width:900px){.app-container{grid-template-columns:1fr;}.sidebar-left,.sidebar-right{display:none;}.sidebar-left.mobile-open{display:block;position:fixed;top:0;left:0;width:280px;height:100vh;z-index:200;overflow-y:auto;background:var(--bg-card);}.mobile-filter-trigger{display:flex;}.social-links{display:none;}}
 
+  /* Hamburger butonu masaüstünde gizle */
+  .mob-menu-btn{display:none;}
+
+/* ══ MOBİL RESPONSIVE ══ */
+@media(max-width:768px){
+
+  /* HEADER */
+  header{padding:12px 16px;flex-wrap:wrap;gap:10px;}
+  .brand-title{font-size:26px;letter-spacing:2px;}
+  .brand-slogan{font-size:8px;}
+  .header-right{gap:10px;}
+  .btn-login,.btn-register{padding:7px 13px;font-size:12px;}
+
+  /* ANA SAYFA GRID */
+  .grid-layout{grid-template-columns:1fr;}
+  .card-img{height:180px;}
+
+  /* FOOTER */
+  footer{padding:12px 16px;}
+  .footer-links{gap:10px;}
+
+  /* AUTH MODAL */
+  .auth-box{padding:26px 20px;}
+
+  /* ── PANEL ── */
+  #view-panel{flex-direction:column;height:100vh;overflow:hidden;}
+
+  /* Panel sidebar: varsayılan gizle, overlay olarak aç */
+  .p-sidebar{
+    position:fixed;top:0;left:-100%;width:280px;height:100vh;
+    z-index:300;transition:left 0.28s ease;
+    box-shadow:4px 0 24px rgba(0,0,0,0.6);
+  }
+  .p-sidebar.mob-open{left:0;}
+
+  /* Panel topbar */
+  .p-topbar{padding:0 16px;height:60px;gap:8px;}
+  .p-page-title{font-size:15px;}
+  .p-chip{display:none;}
+  .btn-add-p{padding:8px 12px;font-size:12px;}
+
+  /* Hamburger butonu - sadece mobilde görün */
+  .mob-menu-btn{
+    display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:8px;
+    background:rgba(108,92,231,0.15);border:1px solid rgba(108,92,231,0.3);
+    color:var(--primary);font-size:16px;cursor:pointer;flex-shrink:0;
+  }
+
+  /* Panel body padding küçült */
+  .p-body{padding:16px;}
+
+  /* İstatistik kartları: 2x2 grid */
+  .stats{grid-template-columns:1fr 1fr;gap:10px;}
+  .stat{padding:13px;}
+  .stat-val{font-size:17px;}
+
+  /* İki kolon → tek kolon */
+  .two-col{grid-template-columns:1fr;}
+
+  /* Fotoğraf ızgarası */
+  .bmg{grid-template-columns:1fr 1fr;}
+
+  /* Tablolar kaydırılabilir */
+  .pp{overflow-x:auto;}
+  table{min-width:480px;}
+
+  /* Form ızgarası */
+  .fgrid{grid-template-columns:1fr;}
+  .full{grid-column:1;}
+
+  /* Overlay karartma */
+  .mob-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);
+    z-index:299;backdrop-filter:blur(2px);
+  }
+  .mob-overlay.open{display:block;}
+}
+
+@media(max-width:480px){
+  .brand-title{font-size:22px;}
+  .stats{grid-template-columns:1fr 1fr;gap:8px;}
+  .stat-ic{width:36px;height:36px;font-size:14px;}
+  .bmg{grid-template-columns:1fr;}
+  .p-body{padding:12px;}
+  .pp{padding:14px;}
+  table{min-width:380px;}
+  .tabbar{gap:5px;}
+  .tabbtn{padding:6px 11px;font-size:11px;}
+}
+
 /* ══ PANEL STILLERI ══ */
 #view-panel{flex-direction:row;height:100vh;overflow:hidden;}
 .p-sidebar{width:280px;background:rgba(19,21,32,0.95);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0;z-index:10;overflow-y:auto;flex-shrink:0;}
@@ -539,7 +630,8 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 </div><!-- /view-home -->
 <!-- KULLANICI PANELİ -->
 <div class="view" id="view-panel">
-  <aside class="p-sidebar">
+  <div class="mob-overlay" id="mobOverlay" onclick="togglePanelMenu()"></div>
+  <aside class="p-sidebar" id="pSidebar">
     <div class="p-logo" onclick="goToHome()">
       <div class="brand-title">MİTOSKOP</div>
       <div class="back-hint" data-tr="← Ana Sayfaya Dön" data-en="← Back to Home">← Ana Sayfaya Dön</div>
@@ -573,6 +665,7 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 
   <main class="p-main">
     <header class="p-topbar">
+      <button class="mob-menu-btn" onclick="togglePanelMenu()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
       <div class="p-page-title" id="pTitle"><i class="fa-solid fa-table-columns" style="color:var(--primary);"></i> Kontrol Paneli</div>
       <div class="p-topbar-r">
         <div style="position:relative;">
@@ -1820,6 +1913,28 @@ function submitContact() {
   const s = document.getElementById('contact-success');
   if (s) { s.classList.add('show'); n.value=''; e.value=''; m.value=''; }
 }
+
+/* ── MOBİL PANEL MENÜ ── */
+function togglePanelMenu(){
+  const sb=document.getElementById('pSidebar');
+  const ov=document.getElementById('mobOverlay');
+  if(!sb||!ov)return;
+  sb.classList.toggle('mob-open');
+  ov.classList.toggle('open');
+}
+/* Panel nav tıklandığında mobilde menüyü kapat */
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.pni,.psi').forEach(function(el){
+    el.addEventListener('click',function(){
+      if(window.innerWidth<=768){
+        const sb=document.getElementById('pSidebar');
+        const ov=document.getElementById('mobOverlay');
+        if(sb) sb.classList.remove('mob-open');
+        if(ov) ov.classList.remove('open');
+      }
+    });
+  });
+});
 
 /* ── INIT ── */
 applyUI();
